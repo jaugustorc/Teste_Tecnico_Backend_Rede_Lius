@@ -20,7 +20,7 @@ FROM build AS publish
 RUN dotnet publish "StudentManagement.API.csproj" -c Release -o /app/publish --no-restore
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
 # Install curl for health checks and SQL tools for migrations
