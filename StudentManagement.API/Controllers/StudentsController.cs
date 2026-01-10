@@ -14,6 +14,8 @@ public sealed class StudentsController : ControllerBase
 {
     private readonly AddStudentService _addStudentService;
     private readonly GetAllStudentsService _getAllStudentsService;
+    private readonly GetStudentByIdService _getStudentByIdService;
+    private readonly DeleteStudentService _deleteStudentService;
     private readonly IValidator<CreateStudentInputModel> _createStudentValidator;
 
     /// <summary>
@@ -21,14 +23,20 @@ public sealed class StudentsController : ControllerBase
     /// </summary>
     /// <param name="addStudentService">Serviço de adição de alunos</param>
     /// <param name="getAllStudentsService">Serviço de listagem de alunos</param>
+    /// <param name="getStudentByIdService">Serviço de busca de aluno por ID</param>
+    /// <param name="deleteStudentService">Serviço de exclusão de aluno</param>
     /// <param name="createStudentValidator">Validador de criação de aluno</param>
     public StudentsController(
         AddStudentService addStudentService,
         GetAllStudentsService getAllStudentsService,
+        GetStudentByIdService getStudentByIdService,
+        DeleteStudentService deleteStudentService,
         IValidator<CreateStudentInputModel> createStudentValidator)
     {
         _addStudentService = addStudentService;
         _getAllStudentsService = getAllStudentsService;
+        _getStudentByIdService = getStudentByIdService;
+        _deleteStudentService = deleteStudentService;
         _createStudentValidator = createStudentValidator;
     }
 
@@ -45,6 +53,64 @@ public sealed class StudentsController : ControllerBase
     {
         IEnumerable<StudentViewModel> students = await _getAllStudentsService.ExecuteAsync();
         return Ok(students);
+    }
+
+    /// <summary>
+    /// Busca um aluno por ID
+    /// </summary>
+    /// <param name="id">ID do aluno</param>
+    /// <returns>Dados do aluno</returns>
+    /// <response code="200">Aluno encontrado com sucesso</response>
+    /// <response code="404">Aluno não encontrado</response>
+    /// <response code="500">Erro interno do servidor</response>
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(StudentViewModel), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<StudentViewModel>> GetStudentById(Guid id)
+    {
+        StudentViewModel? student = await _getStudentByIdService.ExecuteAsync(id);
+
+        if (student is null)
+        {
+            return NotFound(new ProblemDetails
+            {
+                Title = "Aluno não encontrado",
+                Detail = $"Não foi encontrado nenhum aluno com o ID '{id}'.",
+                Status = StatusCodes.Status404NotFound
+            });
+        }
+
+        return Ok(student);
+    }
+
+    /// <summary>
+    /// Exclui um aluno por ID
+    /// </summary>
+    /// <param name="id">ID do aluno a ser excluído</param>
+    /// <returns>No content se excluído com sucesso</returns>
+    /// <response code="204">Aluno excluído com sucesso</response>
+    /// <response code="404">Aluno não encontrado</response>
+    /// <response code="500">Erro interno do servidor</response>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult> DeleteStudent(Guid id)
+    {
+        bool wasDeleted = await _deleteStudentService.ExecuteAsync(id);
+
+        if (!wasDeleted)
+        {
+            return NotFound(new ProblemDetails
+            {
+                Title = "Aluno não encontrado",
+                Detail = $"Não foi encontrado nenhum aluno com o ID '{id}'.",
+                Status = StatusCodes.Status404NotFound
+            });
+        }
+
+        return NoContent();
     }
 
     /// <summary>
