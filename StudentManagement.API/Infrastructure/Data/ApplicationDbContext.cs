@@ -16,6 +16,11 @@ public sealed class ApplicationDbContext : DbContext
     public DbSet<Student> Students { get; set; } = null!;
 
     /// <summary>
+    /// DbSet de usuários
+    /// </summary>
+    public DbSet<User> Users { get; set; } = null!;
+
+    /// <summary>
     /// Construtor que recebe as opções de configuração do contexto
     /// </summary>
     /// <param name="options">Opções do DbContext</param>

@@ -10,9 +10,8 @@ public interface IAuthService
     /// Gera um token JWT para o usuário autenticado
     /// </summary>
     /// <param name="username">Nome de usuário</param>
-    /// <param name="role">Papel/perfil do usuário (opcional)</param>
     /// <returns>Token JWT como string</returns>
-    string GenerateToken(string username, string? role = null);
+    string GenerateToken(string username);
 
     /// <summary>
     /// Valida as credenciais do usuário

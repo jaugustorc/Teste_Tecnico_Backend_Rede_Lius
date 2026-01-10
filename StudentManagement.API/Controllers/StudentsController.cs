@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.API.Application.DTOs;
 using StudentManagement.API.Application.Services;
@@ -10,6 +11,7 @@ namespace StudentManagement.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public sealed class StudentsController : ControllerBase
 {
     private readonly AddStudentService _addStudentService;

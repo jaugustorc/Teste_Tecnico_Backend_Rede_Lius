@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using StudentManagement.API.Domain.Interfaces;
 using StudentManagement.API.Infrastructure.Data;
 using StudentManagement.API.Infrastructure.Repositories;
+using StudentManagement.API.Infrastructure.Services;
 
 namespace StudentManagement.API.Infrastructure;
 
@@ -41,6 +42,10 @@ public static class DependencyInjection
 
         // Registro dos repositórios
         services.AddScoped<IStudentRepository, StudentRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+
+        // Registro dos serviços
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }
