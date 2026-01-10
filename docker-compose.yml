@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver_studentmanagement
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=SqlServer2024!
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - studentmanagement_network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: studentmanagement_api
+    ports:
+      - "5000:80"
+      - "5001:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=StudentManagementDb;User Id=sa;Password=SqlServer2024!;TrustServerCertificate=True;
+    depends_on:
+      - sqlserver
+    networks:
+      - studentmanagement_network
+
+volumes:
+  sqlserver_data:
+
+networks:
+  studentmanagement_network:
+    driver: bridge
