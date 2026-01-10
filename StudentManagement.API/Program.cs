@@ -1,3 +1,4 @@
+using StudentManagement.API.Application;
 using StudentManagement.API.Infrastructure;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -6,6 +7,9 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Configuração da camada de infraestrutura
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// Configuração da camada de aplicação
+builder.Services.AddApplication();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
