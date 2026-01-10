@@ -38,20 +38,86 @@ API REST para gerenciamento de alunos com autenticação JWT. Sistema completo d
 
 ## 🏃 Como Rodar o Projeto
 
-> ⚠️ **IMPORTANTE**: O docker-compose apresentou problemas de inicialização e sincronização entre containers durante o desenvolvimento e não foi finalizado a tempo. **Recomenda-se executar localmente** conforme instruções abaixo, ou fazer a composição manual dos containers (SQL Server + API separadamente).
-
 ### Pré-requisitos
 
-**Opção Local (Recomendado):**
+**Opção Docker (Recomendado):**
+- Docker Desktop 20.10+
+- Docker Compose 2.0+
+
+**Opção Local:**
 - .NET SDK 6.0+
 - SQL Server 2022+ ou SQL Server Express
 - Git
 
-**Opção Docker (Experimental - Pode apresentar problemas):**
-- Docker Desktop 20.10+
-- Docker Compose 1.29+
+### Opção 1: Docker (Recomendado)
 
-### Opção 1: Localmente (Recomendado)
+A maneira mais rápida de rodar o projeto é usando Docker Compose, que orquestra automaticamente todos os serviços necessários.
+
+#### 1. Clone o repositório
+```bash
+git clone https://github.com/seu-usuario/Teste_Tecnico_Backend_Rede_Lius.git
+cd Teste_Tecnico_Backend_Rede_Lius
+```
+
+#### 2. Inicie os containers
+```bash
+docker-compose up -d
+```
+
+Isso irá:
+- ✅ Iniciar o SQL Server
+- ✅ Aplicar automaticamente as migrations do Entity Framework
+- ✅ Iniciar a API
+
+#### 3. Aguarde a inicialização (~30-40 segundos)
+
+O sistema precisa de alguns segundos para:
+1. SQL Server inicializar
+2. Migrations serem aplicadas
+3. API conectar ao banco e iniciar
+
+Você pode acompanhar o progresso:
+```bash
+# Ver logs da API
+docker-compose logs -f api
+
+# Ver logs das migrations
+docker-compose logs migrations
+
+# Verificar status
+docker-compose ps
+```
+
+#### 4. Acesse a aplicação
+
+A API estará disponível quando o health check retornar "Healthy":
+```bash
+curl http://localhost:5000/health
+```
+
+- **API**: http://localhost:5000
+- **Swagger**: http://localhost:5000/swagger
+- **Health Check**: http://localhost:5000/health
+
+#### Comandos úteis Docker
+```bash
+# Ver logs em tempo real
+docker-compose logs -f
+
+# Parar containers
+docker-compose down
+
+# Parar e limpar volumes (remove banco de dados)
+docker-compose down -v
+
+# Reiniciar do zero
+docker-compose down -v
+docker-compose up -d
+```
+
+📖 **Documentação completa Docker**: [DOCKER.md](DOCKER.md)
+
+### Opção 2: Localmente
 
 #### 1. Clone o repositório
 ```bash
@@ -115,89 +181,7 @@ dotnet test
 dotnet test /p:CollectCoverage=true
 ```
 
-### Opção 2: Docker Compose (Experimental)
-
-> ⚠️ **Aviso**: Esta opção pode apresentar problemas de sincronização entre containers e inicialização do banco de dados. Os problemas conhecidos incluem:
-> - Dependências entre containers não respeitadas completamente
-> - Migrations não aplicadas automaticamente
-> - SQL Server pode não estar pronto quando a API tenta conectar
-> 
-> **Status**: Não finalizado devido a limitações de tempo. Preferir execução local.
-
-#### Se ainda assim quiser tentar:
-
-#### 1. Clone o repositório
-```bash
-git clone https://github.com/seu-usuario/Teste_Tecnico_Backend_Rede_Lius.git
-cd Teste_Tecnico_Backend_Rede_Lius
-```
-
-#### 2. Configure variáveis de ambiente (opcional)
-```bash
-cp .env.example .env
-# Edite .env com suas configurações
-```
-
-#### 3. Inicie os containers
-```bash
-docker-compose up -d --build
-```
-
-#### 4. Aguarde SQL Server inicializar (~40s)
-```bash
-docker-compose ps
-```
-
-#### 5. Aplicar migrations manualmente
-```bash
-# Conecte no SQL Server e execute o script
-sqlcmd -S localhost -U sa -P "SqlServer2024!" -i init-db.sql
-
-# Ou dentro do container da API
-docker-compose exec api dotnet ef database update
-```
-
-#### 6. Reinicie a API se necessário
-```bash
-docker-compose restart api
-```
-
-#### 7. Acesse a aplicação
-- **API**: http://localhost:5000
-- **Swagger**: http://localhost:5000/swagger
-- **Health Check**: http://localhost:5000/health
-
-#### Comandos úteis Docker
-```bash
-# Ver logs
-docker-compose logs -f api
-docker-compose logs -f sqlserver
-
-# Parar containers
-docker-compose down
-
-# Limpar tudo e recomeçar
-docker-compose down -v
-docker-compose up -d --build
-```
-
-📖 **Documentação Docker (com limitações conhecidas)**: [DOCKER.md](DOCKER.md)
-
-### Opção 3: Composição Manual de Containers
-
-Se preferir montar manualmente:
-
-#### 1. Inicie o SQL Server
-```bash
-docker run -d \
-  --name sqlserver \
-  -e "ACCEPT_EULA=Y" \
-  -e "SA_PASSWORD=SqlServer2024!" \
-  -p 1433:1433 \
-  mcr.microsoft.com/mssql/server:2022-latest
-```
-
-#### 2. Execute o script de inicialização
+## 📚 Arquitetura do Projeto
 ```bash
 # Aguarde ~20s para SQL Server inicializar
 sleep 20

@@ -2,6 +2,10 @@
 FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build
 WORKDIR /src
 
+# Install EF Core tools for migrations
+RUN dotnet tool install --global dotnet-ef --version 6.0.*
+ENV PATH="${PATH}:/root/.dotnet/tools"
+
 # Copy solution file if exists
 COPY ["StudentManagement.sln", "./"]
 
@@ -34,6 +38,10 @@ RUN groupadd -r appuser && useradd -r -g appuser appuser
 # Copy published application
 COPY --from=publish /app/publish .
 
+# Copy startup script
+COPY docker-entrypoint.sh /app/
+RUN chmod +x /app/docker-entrypoint.sh
+
 # Change ownership to non-root user
 RUN chown -R appuser:appuser /app
 
@@ -44,8 +52,4 @@ USER appuser
 EXPOSE 80
 EXPOSE 443
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD curl --fail http://localhost:80/health || exit 1
-
-ENTRYPOINT ["dotnet", "StudentManagement.API.dll"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
