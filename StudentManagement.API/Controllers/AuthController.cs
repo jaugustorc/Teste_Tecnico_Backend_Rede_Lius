@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using StudentManagement.API.Application.Common;
 using StudentManagement.API.Application.DTOs;
 using StudentManagement.API.Domain.Entities;
 using StudentManagement.API.Domain.Interfaces;

@@ -1,3 +1,4 @@
+using StudentManagement.API.Application.Common;
 using StudentManagement.API.Application.DTOs;
 using StudentManagement.API.Domain.Entities;
 using StudentManagement.API.Domain.Interfaces;
@@ -24,15 +25,14 @@ public sealed class AddStudentService
     /// Adiciona um novo aluno ao sistema
     /// </summary>
     /// <param name="input">Dados do aluno a ser criado</param>
-    /// <returns>Dados do aluno criado</returns>
-    /// <exception cref="InvalidOperationException">Lançada quando já existe um aluno com o mesmo e-mail</exception>
-    public async Task<StudentViewModel> AddStudentAsync(CreateStudentInputModel input)
+    /// <returns>Resultado da operação contendo os dados do aluno criado</returns>
+    public async Task<Result<StudentViewModel>> AddStudentAsync(CreateStudentInputModel input)
     {
         // Verifica se já existe um aluno com o mesmo e-mail
         bool emailExists = await _studentRepository.ExistsByEmailAsync(input.Email);
         if (emailExists)
         {
-            throw new InvalidOperationException($"Já existe um aluno cadastrado com o e-mail '{input.Email}'.");
+            return Result<StudentViewModel>.Failure($"Já existe um aluno cadastrado com o e-mail '{input.Email}'.");
         }
 
         // Cria a entidade de domínio
@@ -57,6 +57,6 @@ public sealed class AddStudentService
             UpdatedAt = student.UpdatedAt
         };
 
-        return viewModel;
+        return Result<StudentViewModel>.Success(viewModel);
     }
 }

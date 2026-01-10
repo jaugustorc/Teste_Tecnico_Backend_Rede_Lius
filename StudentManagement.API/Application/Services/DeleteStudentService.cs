@@ -1,3 +1,4 @@
+using StudentManagement.API.Application.Common;
 using StudentManagement.API.Domain.Entities;
 using StudentManagement.API.Domain.Interfaces;
 
@@ -23,21 +24,21 @@ public sealed class DeleteStudentService
     /// Exclui um aluno pelo seu identificador único
     /// </summary>
     /// <param name="id">ID do aluno a ser excluído</param>
-    /// <returns>True se o aluno foi excluído, False se não foi encontrado</returns>
-    public async Task<bool> ExecuteAsync(Guid id)
+    /// <returns>Resultado da operação</returns>
+    public async Task<Result> ExecuteAsync(Guid id)
     {
         // Busca o aluno pelo ID
         Student? student = await _studentRepository.GetByIdAsync(id);
 
         if (student is null)
         {
-            return false;
+            return Result.Failure($"Não foi encontrado nenhum aluno com o ID '{id}'.");
         }
 
         // Remove o aluno
         await _studentRepository.DeleteAsync(student);
         await _studentRepository.SaveChangesAsync();
 
-        return true;
+        return Result.Success();
     }
 }

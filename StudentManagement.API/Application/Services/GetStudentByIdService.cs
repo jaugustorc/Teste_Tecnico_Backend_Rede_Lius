@@ -1,3 +1,4 @@
+using StudentManagement.API.Application.Common;
 using StudentManagement.API.Application.DTOs;
 using StudentManagement.API.Domain.Entities;
 using StudentManagement.API.Domain.Interfaces;
@@ -24,15 +25,15 @@ public sealed class GetStudentByIdService
     /// Busca um aluno por seu identificador único
     /// </summary>
     /// <param name="id">ID do aluno</param>
-    /// <returns>Dados do aluno ou null se não encontrado</returns>
-    public async Task<StudentViewModel?> ExecuteAsync(Guid id)
+    /// <returns>Resultado da operação contendo os dados do aluno</returns>
+    public async Task<Result<StudentViewModel>> ExecuteAsync(Guid id)
     {
         // Busca o aluno pelo ID
         Student? student = await _studentRepository.GetByIdAsync(id);
 
         if (student is null)
         {
-            return null;
+            return Result<StudentViewModel>.Failure($"Não foi encontrado nenhum aluno com o ID '{id}'.");
         }
 
         // Mapeia para ViewModel
@@ -46,6 +47,6 @@ public sealed class GetStudentByIdService
             UpdatedAt = student.UpdatedAt
         };
 
-        return viewModel;
+        return Result<StudentViewModel>.Success(viewModel);
     }
 }

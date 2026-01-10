@@ -53,8 +53,8 @@ public sealed class StudentsController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<StudentViewModel>>> GetAllStudents()
     {
-        IEnumerable<StudentViewModel> students = await _getAllStudentsService.ExecuteAsync();
-        return Ok(students);
+        var result = await _getAllStudentsService.ExecuteAsync();
+        return Ok(result.Value);
     }
 
     /// <summary>
@@ -71,19 +71,19 @@ public sealed class StudentsController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<StudentViewModel>> GetStudentById(Guid id)
     {
-        StudentViewModel? student = await _getStudentByIdService.ExecuteAsync(id);
+        var result = await _getStudentByIdService.ExecuteAsync(id);
 
-        if (student is null)
+        if (result.IsFailure)
         {
             return NotFound(new ProblemDetails
             {
                 Title = "Aluno não encontrado",
-                Detail = $"Não foi encontrado nenhum aluno com o ID '{id}'.",
+                Detail = result.Error,
                 Status = StatusCodes.Status404NotFound
             });
         }
 
-        return Ok(student);
+        return Ok(result.Value);
     }
 
     /// <summary>
@@ -100,14 +100,14 @@ public sealed class StudentsController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> DeleteStudent(Guid id)
     {
-        bool wasDeleted = await _deleteStudentService.ExecuteAsync(id);
+        var result = await _deleteStudentService.ExecuteAsync(id);
 
-        if (!wasDeleted)
+        if (result.IsFailure)
         {
             return NotFound(new ProblemDetails
             {
                 Title = "Aluno não encontrado",
-                Detail = $"Não foi encontrado nenhum aluno com o ID '{id}'.",
+                Detail = result.Error,
                 Status = StatusCodes.Status404NotFound
             });
         }
@@ -142,12 +142,22 @@ public sealed class StudentsController : ControllerBase
         }
 
         // Chama o serviço para criar o aluno
-        StudentViewModel result = await _addStudentService.AddStudentAsync(input);
+        var result = await _addStudentService.AddStudentAsync(input);
+
+        if (result.IsFailure)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Erro ao criar aluno",
+                Detail = result.Error,
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
 
         // Retorna 201 Created com o location do recurso criado
         return CreatedAtAction(
-            actionName: nameof(CreateStudent),
-            routeValues: new { id = result.Id },
-            value: result);
+            actionName: nameof(GetStudentById),
+            routeValues: new { id = result.Value!.Id },
+            value: result.Value);
     }
 }

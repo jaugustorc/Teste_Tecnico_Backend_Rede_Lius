@@ -1,3 +1,4 @@
+using StudentManagement.API.Application.Common;
 using StudentManagement.API.Application.DTOs;
 using StudentManagement.API.Domain.Entities;
 using StudentManagement.API.Domain.Interfaces;
@@ -23,8 +24,8 @@ public sealed class GetAllStudentsService
     /// <summary>
     /// Retorna todos os alunos cadastrados
     /// </summary>
-    /// <returns>Lista de alunos</returns>
-    public async Task<IEnumerable<StudentViewModel>> ExecuteAsync()
+    /// <returns>Resultado da operação contendo a lista de alunos</returns>
+    public async Task<Result<IEnumerable<StudentViewModel>>> ExecuteAsync()
     {
         // Busca todos os alunos
         IEnumerable<Student> students = await _studentRepository.GetAllAsync();
@@ -40,6 +41,6 @@ public sealed class GetAllStudentsService
             UpdatedAt = student.UpdatedAt
         });
 
-        return viewModels;
+        return Result<IEnumerable<StudentViewModel>>.Success(viewModels);
     }
 }
