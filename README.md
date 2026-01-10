@@ -352,6 +352,9 @@ StudentManagement/
 │
 ├── StudentManagement.API/            # Camada de Apresentação
 │   ├── API/
+│   │   ├── Controllers/              # API Endpoints
+│   │   │   ├── AuthController.cs     # Login/Register
+│   │   │   └── StudentsController.cs # CRUD Students
 │   │   └── Middlewares/
 │   │       └── GlobalExceptionMiddleware.cs  # Error handling global
 │   ├── Application/                  # Camada de Aplicação
@@ -371,9 +374,6 @@ StudentManagement/
 │   │   ├── Validators/
 │   │   │   └── CreateStudentValidator.cs
 │   │   └── DependencyInjection.cs
-│   ├── Controllers/                  # API Endpoints
-│   │   ├── AuthController.cs         # Login/Register
-│   │   └── StudentsController.cs     # CRUD Students
 │   ├── Domain/                       # Camada de Domínio
 │   │   ├── Entities/
 │   │   │   ├── Student.cs            # Entidade Student

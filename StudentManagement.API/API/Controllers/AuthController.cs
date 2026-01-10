@@ -4,7 +4,7 @@ using StudentManagement.API.Application.DTOs;
 using StudentManagement.API.Domain.Entities;
 using StudentManagement.API.Domain.Interfaces;
 
-namespace StudentManagement.API.Controllers;
+namespace StudentManagement.API.API.Controllers;
 
 /// <summary>
 /// Controller responsável pela autenticação de usuários

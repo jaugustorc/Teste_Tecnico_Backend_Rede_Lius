@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using StudentManagement.API.Application.DTOs;
 using StudentManagement.API.Application.Services;
 
-namespace StudentManagement.API.Controllers;
+namespace StudentManagement.API.API.Controllers;
 
 /// <summary>
 /// Controller responsável pelos endpoints relacionados a alunos
