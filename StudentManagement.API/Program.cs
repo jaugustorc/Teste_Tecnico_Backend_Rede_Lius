@@ -48,6 +48,9 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Health checks
+builder.Services.AddHealthChecks();
+
 WebApplication app = builder.Build();
 
 // Configuração do middleware global de exceções
@@ -66,5 +69,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Health check endpoint
+app.MapHealthChecks("/health");
 
 app.Run();
