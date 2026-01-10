@@ -17,6 +17,7 @@ public static class DependencyInjection
     {
         // Registro dos serviços de aplicação
         services.AddScoped<AddStudentService>();
+        services.AddScoped<GetAllStudentsService>();
 
         // Registro dos validadores do FluentValidation
         services.AddValidatorsFromAssemblyContaining<AddStudentService>();

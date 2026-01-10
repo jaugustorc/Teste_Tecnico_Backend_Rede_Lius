@@ -13,19 +13,38 @@ namespace StudentManagement.API.Controllers;
 public sealed class StudentsController : ControllerBase
 {
     private readonly AddStudentService _addStudentService;
+    private readonly GetAllStudentsService _getAllStudentsService;
     private readonly IValidator<CreateStudentInputModel> _createStudentValidator;
 
     /// <summary>
     /// Construtor com injeção de dependências
     /// </summary>
     /// <param name="addStudentService">Serviço de adição de alunos</param>
+    /// <param name="getAllStudentsService">Serviço de listagem de alunos</param>
     /// <param name="createStudentValidator">Validador de criação de aluno</param>
     public StudentsController(
         AddStudentService addStudentService,
+        GetAllStudentsService getAllStudentsService,
         IValidator<CreateStudentInputModel> createStudentValidator)
     {
         _addStudentService = addStudentService;
+        _getAllStudentsService = getAllStudentsService;
         _createStudentValidator = createStudentValidator;
+    }
+
+    /// <summary>
+    /// Lista todos os alunos
+    /// </summary>
+    /// <returns>Lista de alunos cadastrados</returns>
+    /// <response code="200">Lista de alunos retornada com sucesso</response>
+    /// <response code="500">Erro interno do servidor</response>
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<StudentViewModel>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<IEnumerable<StudentViewModel>>> GetAllStudents()
+    {
+        IEnumerable<StudentViewModel> students = await _getAllStudentsService.ExecuteAsync();
+        return Ok(students);
     }
 
     /// <summary>
