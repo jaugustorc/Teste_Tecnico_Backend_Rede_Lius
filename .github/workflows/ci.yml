@@ -107,7 +107,7 @@ jobs:
           type=sha,prefix={{branch}}-
           
     - name: Build Docker image
-      uses: docker/build-push-action@v5
+      uses: docker/build-push-action@v7
       with:
         context: .
         file: ./Dockerfile
@@ -118,7 +118,7 @@ jobs:
         cache-to: type=gha,mode=max
         
     - name: Push Docker image (main branch only)
-      uses: docker/build-push-action@v5
+      uses: docker/build-push-action@v7
       if: github.ref == 'refs/heads/main'
       with:
         context: .
